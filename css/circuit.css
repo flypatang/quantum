@@ -1,0 +1,411 @@
+/* css/circuit.css
+   The loom (SPEC §6.4). Every selector sits under .ce-root (the drag ghost also carries .ce-root and is styled as .ce-root.ce-ghost).
+   Colours, fonts, radii, spacing, motion and the slot size come only from css/tokens.css.
+   Geometry: each wire is one row of exactly --slot height; connectors, the ORACLE box and the playhead are
+   placed from --ce-lab, --ce-start, --col, --r0, --r1 and --k, so they line up with the slots at any size. */
+
+.ce-root {
+  --ce-lab: 3.5rem;   /* width of the wire-name column */
+  --ce-start: 0px;    /* width of the start-label column; grows only when start labels are set */
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+.ce-root .ce-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.ce-root .ce-gate {
+  --bead: var(--slate);
+  position: relative;
+  flex: 0 0 var(--slot);
+  width: var(--slot);
+  height: var(--slot);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--bead);
+  cursor: pointer;
+  touch-action: none;
+  transition: box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.ce-root .ce-gate--armed {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--teal);
+  transform: translateY(-2px);
+}
+
+.ce-root .ce-tool {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ce-root .ce-tool[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink);
+}
+
+.ce-root .ce-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.ce-root .ce-actions button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.ce-root .ce-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border-soft);
+}
+
+/* Only the board scrolls sideways */
+.ce-root .ce-board {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--sp-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.ce-root .ce-grid {
+  position: relative;
+  width: max-content;
+}
+
+.ce-root .ce-grid--starts {
+  --ce-start: 3.75rem;
+}
+
+.ce-root .ce-wire {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--slot);
+}
+
+/* The thread: a line through the slot centres, starting after the labels */
+.ce-root .ce-wire::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--ce-lab) + var(--ce-start));
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--border-soft);
+}
+
+.ce-root .ce-wire-label {
+  flex: 0 0 var(--ce-lab);
+  padding-right: var(--sp-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.ce-root .ce-wire-start {
+  flex: 0 0 var(--ce-start);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.ce-root .ce-wire-end {
+  flex: 0 0 2rem;
+  display: flex;
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.ce-root .ce-wire-end .ce-tile {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Slots */
+.ce-root .ce-slot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--slot);
+  width: var(--slot);
+  height: var(--slot);
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Empty slot: a small node on the thread */
+.ce-root .ce-slot:not(.ce-slot--filled)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.ce-root .ce-slot--filled {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ce-root .ce-slot--filled[data-role="single"] {
+  border: 0;
+}
+
+.ce-root .ce-draggable {
+  touch-action: none;
+}
+
+.ce-root .ce-draggable:active {
+  cursor: grabbing;
+}
+
+.ce-root .ce-slot--locked {
+  cursor: not-allowed;
+  border: 2px dashed var(--border);
+}
+
+.ce-root .ce-slot--filled.ce-slot--locked[data-role="single"] {
+  border: 2px dashed var(--border);
+}
+
+/* Through cells and ORACLE cells are drawn by the connector or the box, not by the slot */
+.ce-root .ce-slot[data-role="through"],
+.ce-root .ce-slot[data-role="box"] {
+  border: 0;
+  background: transparent;
+}
+
+.ce-root .ce-slot[data-role="through"]::after {
+  content: none;
+}
+
+.ce-root .ce-slot--candidate {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal);
+}
+
+.ce-root .ce-slot--drop {
+  border-color: var(--target);
+  box-shadow: 0 0 0 3px var(--target);
+}
+
+/* Bead art */
+.ce-root .ce-tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-sm);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.ce-root .ce-glyph {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.ce-root .ce-glyph--dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bead);
+}
+
+.ce-root .ce-glyph--plus {
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  border: 3px solid var(--bead);
+  background: var(--surface-2);
+}
+
+.ce-root .ce-glyph--cross {
+  width: 60%;
+  height: 60%;
+}
+
+.ce-root .ce-glyph--plus::before,
+.ce-root .ce-glyph--plus::after,
+.ce-root .ce-glyph--cross::before,
+.ce-root .ce-glyph--cross::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--bead);
+  border-radius: 2px;
+}
+
+.ce-root .ce-glyph--plus::before {
+  width: 50%;
+  height: 3px;
+  transform: translate(-50%, -50%);
+}
+
+.ce-root .ce-glyph--plus::after {
+  width: 3px;
+  height: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ce-root .ce-glyph--cross::before,
+.ce-root .ce-glyph--cross::after {
+  width: 100%;
+  height: 4px;
+}
+
+.ce-root .ce-glyph--cross::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.ce-root .ce-glyph--cross::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Connectors (two-qubit beads) and ORACLE boxes: absolutely placed over the grid */
+.ce-root .ce-link {
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--ce-lab) + var(--ce-start) + var(--col) * var(--slot) + var(--slot) / 2 - 2px);
+  top: calc(var(--r0) * var(--slot) + var(--slot) / 2);
+  width: 4px;
+  height: calc((var(--r1) - var(--r0)) * var(--slot));
+  border-radius: 2px;
+  background: var(--c-link);
+  pointer-events: none;
+}
+
+.ce-root .ce-box {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--ce-lab) + var(--ce-start) + var(--col) * var(--slot) + 4px);
+  top: calc(var(--r0) * var(--slot) + 4px);
+  width: calc(var(--slot) - 8px);
+  height: calc((var(--r1) - var(--r0) + 1) * var(--slot) - 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px dashed var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--c-box);
+  color: var(--ink);
+  font-family: var(--font-math);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.ce-root .ce-playhead {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--ce-lab) + var(--ce-start) + var(--k) * var(--slot) - 2px);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--target);
+  pointer-events: none;
+}
+
+/* Pending columns (at or after the playhead) */
+.ce-root .ce-col--pending {
+  opacity: 0.45;
+}
+
+.ce-root .ce-status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+/* Drag ghost: appended to body, so it carries .ce-root itself */
+.ce-root.ce-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--slot);
+  height: var(--slot);
+  border-radius: var(--r-sm);
+  opacity: 0.92;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+
+.ce-root.ce-ghost .ce-ghost-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-sm);
+  background: var(--bead);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+@media (max-width: 480px) {
+  .ce-root {
+    --ce-lab: 3rem;
+  }
+}

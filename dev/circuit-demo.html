@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loom demo (WP2)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/circuit.css">
+  <style>
+    .demo-wrap { max-width: 980px; margin: 0 auto; padding: var(--sp-4); display: grid; gap: var(--sp-5); }
+    .demo-wrap h1 { font-size: var(--fs-xl); margin: 0; }
+    .demo-wrap h2 { font-size: var(--fs-lg); margin: 0 0 var(--sp-2); }
+    .demo-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: var(--sp-4); display: grid; gap: var(--sp-3); min-width: 0; }
+    .demo-card p { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); }
+    .demo-out { margin: 0; padding: var(--sp-2); background: var(--bg); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
+    .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+    .demo-row input { min-height: var(--tap); width: 5rem; padding: 0 var(--sp-2); border-radius: var(--r-sm); border: 2px solid var(--border); background: var(--surface-2); }
+    .demo-check ol { margin: 0; padding-left: 1.25rem; font-size: var(--fs-sm); color: var(--text-dim); display: grid; gap: var(--sp-1); }
+  </style>
+</head>
+<body>
+  <main class="demo-wrap">
+    <h1>Loom (circuit editor) demo</h1>
+
+    <section class="demo-card" aria-labelledby="d1">
+      <h2 id="d1">1. One thread, 3 columns (X, H, Measure; locked H in the first column)</h2>
+      <div id="ed1"></div>
+      <pre class="demo-out" id="out1" aria-label="circuit:change output 1">(no change yet)</pre>
+    </section>
+
+    <section class="demo-card" aria-labelledby="d2">
+      <h2 id="d2">2. Two threads, 5 columns (H, X, Z, CNOT; locked ORACLE f in column 3)</h2>
+      <div class="demo-row">
+        <label for="cursor">Cursor (steps run)</label>
+        <input id="cursor" type="number" min="0" max="5" value="5">
+      </div>
+      <div id="ed2"></div>
+      <pre class="demo-out" id="out2" aria-label="circuit:change output 2">(no change yet)</pre>
+    </section>
+
+    <section class="demo-card" aria-labelledby="d3">
+      <h2 id="d3">3. Three threads, 6 columns (CNOT, CZ, SWAP, X, Z; locked CNOT [1,2] in column 2)</h2>
+      <div id="ed3"></div>
+      <pre class="demo-out" id="out3" aria-label="circuit:change output 3">(no change yet)</pre>
+    </section>
+
+    <section class="demo-card demo-check" aria-labelledby="chk">
+      <h2 id="chk">Checklist (SPEC §6.6)</h2>
+      <ol>
+        <li>Mouse: arm, then click places; click a bead with nothing armed removes it; locked beads cannot change.</li>
+        <li>Keyboard only: Tab to the palette, arrows move, Enter arms; Tab to Undo, Clear, then the grid; arrows, Enter, Delete, letters, Escape, Ctrl+Z all work.</li>
+        <li>Touch (device emulation): drag from palette to a slot; the page does not scroll during the drag.</li>
+        <li>Two threads: CNOT on q1 gives qubits [1, 0]. Three threads: CNOT [0, 2] marks wire 1 as through and blocks it.</li>
+        <li>Emitted circuit is valid; gateCount excludes locked ops; getCircuit() returns a copy.</li>
+        <li>Undo steps back through five mixed edits exactly; Clear keeps locked ops.</li>
+        <li>At 320 px nothing overflows the page; only the board scrolls.</li>
+        <li>destroy() empties the host and leaves no document listeners (a drag after destroy raises no error).</li>
+      </ol>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createCircuitEditor } from '../js/ui/circuit.js';
+
+    const log = (id) => (e) => {
+      document.getElementById(id).textContent = JSON.stringify(e.detail, null, 2);
+    };
+
+    const ed1 = createCircuitEditor(document.getElementById('ed1'), {
+      numQubits: 1,
+      columns: 3,
+      allowedGates: ['X', 'H', 'MEASURE'],
+      circuit: { numQubits: 1, columns: 3, ops: [{ gate: 'H', qubits: [0], col: 0, locked: true }] },
+    });
+
+    const ed2 = createCircuitEditor(document.getElementById('ed2'), {
+      numQubits: 2,
+      columns: 5,
+      allowedGates: ['H', 'X', 'Z', 'CNOT'],
+      startLabels: ['|0⟩', '|1⟩'],
+      circuit: {
+        numQubits: 2,
+        columns: 5,
+        ops: [{ gate: 'ORACLE', qubits: [0, 1], col: 2, locked: true, label: 'f' }],
+      },
+    });
+
+    const ed3 = createCircuitEditor(document.getElementById('ed3'), {
+      numQubits: 3,
+      columns: 6,
+      allowedGates: ['CNOT', 'CZ', 'SWAP', 'X', 'Z'],
+      wireLabels: ['a', 'b', 'c'],
+      circuit: {
+        numQubits: 3,
+        columns: 6,
+        ops: [{ gate: 'CNOT', qubits: [1, 2], col: 1, locked: true }],
+      },
+    });
+
+    document.getElementById('ed1').addEventListener('circuit:change', log('out1'));
+    document.getElementById('ed2').addEventListener('circuit:change', log('out2'));
+    document.getElementById('ed3').addEventListener('circuit:change', log('out3'));
+
+    document.getElementById('cursor').addEventListener('input', (e) => {
+      const v = e.target.value === '' ? null : Number(e.target.value);
+      ed1.setCursor(v);
+      ed2.setCursor(v);
+      ed3.setCursor(v);
+    });
+
+    // Handles for manual checks in the console
+    window.loomDemo = { ed1, ed2, ed3 };
+  </script>
+</body>
+</html>

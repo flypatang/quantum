@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 140" width="280" height="140" role="img" aria-label="Teleportation: a shared pair, two classical bits, and two corrections">
+<title>Teleportation: a shared pair, two classical bits, and two corrections</title>
+<text x="34" y="30" text-anchor="end" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">msg</text><path d="M40 26H190" stroke="#6570c4" stroke-width="2" stroke-linecap="round"/>
+<text x="34" y="68" text-anchor="end" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">A</text><path d="M40 64H190" stroke="#6570c4" stroke-width="2" stroke-linecap="round"/>
+<text x="34" y="116" text-anchor="end" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">B</text><path d="M40 112H268" stroke="#6570c4" stroke-width="2" stroke-linecap="round"/>
+<path d="M54 64C44 80 44 96 54 112" fill="none" stroke="#ff94d2" stroke-width="2.5" stroke-dasharray="4 3"/>
+<circle cx="54" cy="64" r="4" fill="#ff94d2"/><circle cx="54" cy="112" r="4" fill="#ff94d2"/>
+<text x="78" y="104" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#ff94d2">pair</text>
+<path d="M104 26V72" stroke="#ff94d2" stroke-width="2.5"/>
+<circle cx="104" cy="26" r="4.5" fill="#ff94d2"/>
+<circle cx="104" cy="64" r="8" fill="#181c3a" stroke="#ff94d2" stroke-width="2.5"/>
+<path d="M96 64h16M104 56v16" stroke="#ff94d2" stroke-width="2.5"/>
+<rect x="127" y="15" width="22" height="22" rx="6" fill="#6ccbff"/>
+<text x="138" y="30.4" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.76" font-weight="800" fill="#0e1124">H</text>
+<rect x="165" y="15" width="22" height="22" rx="6" fill="#ffc857"/>
+<path d="M169 31a7 7 0 0 1 14 0M176 31l5-9" fill="none" stroke="#0e1124" stroke-width="2" stroke-linecap="round"/><rect x="165" y="53" width="22" height="22" rx="6" fill="#ffc857"/>
+<path d="M169 69a7 7 0 0 1 14 0M176 69l5-9" fill="none" stroke="#0e1124" stroke-width="2" stroke-linecap="round"/>
+<path d="M187 62H212V100M187 66H208V100" fill="none" stroke="#ffc857" stroke-width="1.5"/>
+<path d="M187 24H250V100M187 28H246V100" fill="none" stroke="#ffc857" stroke-width="1.5"/>
+<rect x="199" y="101" width="22" height="22" rx="6" fill="#ff8576"/>
+<text x="210" y="116.4" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.76" font-weight="800" fill="#0e1124">X</text><rect x="237" y="101" width="22" height="22" rx="6" fill="#b49cff"/>
+<text x="248" y="116.4" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.76" font-weight="800" fill="#0e1124">Z</text>
+<text x="229" y="80" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#ffc857">2 bits</text>
+<path d="M10 88H196" stroke="#353b72" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="100" y="134" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#b9bde6">Alice above the line, Bob below</text>
+</svg>

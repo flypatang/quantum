@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 140" width="280" height="140" role="img" aria-label="T is an eighth of a turn; two make an S, four make a Z">
+<title>T is an eighth of a turn; two make an S, four make a Z</title>
+<circle cx="92" cy="68" r="40" fill="#232850" stroke="#6570c4" stroke-width="1.5"/>
+<circle cx="132" cy="68" r="3.5" fill="#f1f2ff"/>
+<circle cx="120.3" cy="39.7" r="2.2" fill="#6570c4"/>
+<circle cx="92" cy="28" r="3.5" fill="#f1f2ff"/>
+<circle cx="63.7" cy="39.7" r="2.2" fill="#6570c4"/>
+<circle cx="52" cy="68" r="3.5" fill="#f1f2ff"/>
+<circle cx="63.7" cy="96.3" r="2.2" fill="#6570c4"/>
+<circle cx="92" cy="108" r="3.5" fill="#f1f2ff"/>
+<circle cx="120.3" cy="96.3" r="2.2" fill="#6570c4"/>
+<text x="138" y="72" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|+⟩</text>
+<text x="92" y="21" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|+i⟩</text>
+<text x="46" y="72" text-anchor="end" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|−⟩</text>
+<text x="92" y="124" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|−i⟩</text>
+<path d="M121.9 65.9A30 30 0 0 0 114.6 48.3" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round"/>
+<path d="M121.1 50.7L114.6 48.3L116.1 55" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112.9 66.5A21 21 0 0 0 93.5 47.1" fill="none" stroke="#6ccbff" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M99.7 44.2L93.5 47.1L99.2 50.8" fill="none" stroke="#6ccbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 67.2A12 12 0 0 0 80 67.2" fill="none" stroke="#ffc857" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M77.2 60.9L80 67.2L83.7 61.4" fill="none" stroke="#ffc857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="176" y="24" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#b9bde6">seen from above</text>
+<path d="M180 46h18" stroke="#b49cff" stroke-width="3" stroke-linecap="round"/><text x="206" y="50" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">T  one eighth</text>
+<path d="M180 70h18" stroke="#6ccbff" stroke-width="3" stroke-linecap="round"/><text x="206" y="74" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">S  = T·T</text>
+<path d="M180 94h18" stroke="#ffc857" stroke-width="3" stroke-linecap="round"/><text x="206" y="98" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">Z  = S·S</text>
+</svg>

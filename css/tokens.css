@@ -1,0 +1,157 @@
+/* css/tokens.css
+   Phase Loom design tokens. Authored by the design lead; loaded first by index.html.
+   Every other stylesheet uses these custom properties and must not hard-code colours,
+   font stacks, radii or motion timings. See docs/DESIGN.md §4 and docs/SPEC.md §3.8. */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0e1124;            /* page */
+  --surface: #181c3a;       /* panels, cards */
+  --surface-2: #232850;     /* raised: slots, tiles at rest, inputs */
+  --border: #6570c4;        /* interactive outlines (>= 3:1 on every surface) */
+  --border-soft: #353b72;   /* decorative dividers only */
+
+  /* Text */
+  --text: #f1f2ff;          /* 12.7:1 or better on every surface */
+  --text-dim: #b9bde6;      /* 7.7:1 or better on every surface */
+  --ink: #0e1124;           /* text on coloured tiles and buttons */
+
+  /* Accents (all >= 5.9:1 on every surface; --ink on them >= 7.8:1) */
+  --teal: #3ddbc4;          /* the current state: arrow, bars, primary buttons */
+  --amber: #ffc857;         /* the target, stars, measurement */
+  --coral: #ff8576;         /* negative amplitude, errors */
+  --violet: #b49cff;
+  --sky: #6ccbff;
+  --pink: #ff94d2;
+  --green: #7fe392;         /* success */
+  --slate: #c3c8e6;
+
+  /* Gate families (GATE_INFO[id].family -> --c-<family>) */
+  --c-flip: var(--coral);   /* X, Y */
+  --c-phase: var(--violet); /* Z, S, T */
+  --c-mix: var(--sky);      /* H */
+  --c-link: var(--pink);    /* CNOT, CZ, SWAP */
+  --c-read: var(--amber);   /* MEASURE */
+  --c-box: var(--slate);    /* ORACLE */
+
+  /* Semantic aliases */
+  --state: var(--teal);
+  --target: var(--amber);
+  --negative: var(--coral);
+  --success: var(--green);
+  --focus: #ffffff;
+
+  /* Typography: system stacks only */
+  --font-ui: ui-rounded, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-math: "Cambria Math", "STIX Two Math", "Noto Sans Math", "DejaVu Sans", var(--font-ui);
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --fs-xs: 0.8125rem;   /* 13px: captions, bar labels */
+  --fs-sm: 0.9375rem;   /* 15px: secondary text */
+  --fs-md: 1.0625rem;   /* 17px: body */
+  --fs-lg: 1.375rem;    /* 22px: card headings */
+  --fs-xl: 1.875rem;    /* 30px: screen titles */
+  --lh: 1.5;
+
+  /* Shape and spacing */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 36px;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+
+  /* Sizes shared by the circuit editor and the shell */
+  --slot: 52px;         /* circuit slot edge; also the minimum touch target */
+  --tap: 44px;          /* minimum size of any other control */
+
+  /* Motion */
+  --t-fast: 120ms;
+  --t-med: 260ms;
+  --t-slow: 520ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 480px) {
+  :root {
+    --slot: 44px;
+    --fs-md: 1rem;
+    --fs-xl: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t-med: 1ms;
+    --t-slow: 1ms;
+  }
+}
+
+/* Base rules every stylesheet may rely on */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-ui);
+  font-size: 100%;
+  line-height: var(--lh);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-size: var(--fs-md);
+  background: var(--bg) url("../assets/bg-pattern.svg") repeat;
+  background-size: 160px 160px;
+}
+
+/* One focus style for the whole game: white ring with a dark halo, visible on every surface and tile colour */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--bg);
+  border-radius: var(--r-sm);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Visually hidden but available to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ket labels and amplitudes */
+.ket {
+  font-family: var(--font-math);
+  white-space: nowrap;
+}

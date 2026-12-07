@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 140" width="280" height="140" role="img" aria-label="X flips the arrow from the north pole to the south pole">
+<title>X flips the arrow from the north pole to the south pole</title>
+<circle cx="58" cy="70" r="40" fill="#232850" stroke="#6570c4" stroke-width="1.5"/>
+<ellipse cx="58" cy="70" rx="40" ry="12" fill="none" stroke="#6570c4" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M58 30V110" stroke="#6570c4" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="58" y="25" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#b9bde6">|0⟩</text><text x="58" y="124" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#b9bde6">|1⟩</text>
+<path d="M58 70L58 34" stroke="#3ddbc4" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M55 40.3L58 34L61 40.3" fill="none" stroke="#3ddbc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="70" r="2.5" fill="#3ddbc4"/>
+<path d="M108 70H172" stroke="#6570c4" stroke-width="2" stroke-linecap="round"/>
+<rect x="125" y="55" width="30" height="30" rx="6" fill="#ff8576"/>
+<text x="140" y="76" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="17.4" font-weight="800" fill="#0e1124">X</text>
+<path d="M166 70L174 70" stroke="#6570c4" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M169.5 67.8L174 70L169.5 72.2" fill="none" stroke="#6570c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="222" cy="70" r="40" fill="#232850" stroke="#6570c4" stroke-width="1.5"/>
+<ellipse cx="222" cy="70" rx="40" ry="12" fill="none" stroke="#6570c4" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M222 30V110" stroke="#6570c4" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="222" y="25" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#b9bde6">|0⟩</text><text x="222" y="124" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#b9bde6">|1⟩</text>
+<path d="M222 70L222 106" stroke="#3ddbc4" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M225 99.7L222 106L219 99.7" fill="none" stroke="#3ddbc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="222" cy="70" r="2.5" fill="#3ddbc4"/>
+</svg>

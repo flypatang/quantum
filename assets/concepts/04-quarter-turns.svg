@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 140" width="280" height="140" role="img" aria-label="S turns the arrow a quarter of the way round the equator">
+<title>S turns the arrow a quarter of the way round the equator</title>
+<circle cx="92" cy="68" r="40" fill="#232850" stroke="#6570c4" stroke-width="1.5"/>
+<circle cx="132" cy="68" r="3.5" fill="#f1f2ff"/>
+<circle cx="92" cy="28" r="3.5" fill="#f1f2ff"/>
+<circle cx="52" cy="68" r="3.5" fill="#f1f2ff"/>
+<circle cx="92" cy="108" r="3.5" fill="#f1f2ff"/>
+<text x="138" y="72" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|+⟩</text>
+<text x="92" y="21" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|+i⟩</text>
+<text x="46" y="72" text-anchor="end" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|−⟩</text>
+<text x="92" y="124" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#f1f2ff">|−i⟩</text>
+<path d="M119.7 64.1A28 28 0 0 0 95.9 40.3" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round"/>
+<path d="M102.3 37.8L95.9 40.3L101.4 44.4" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88.1 40.3A28 28 0 0 0 64.3 64.1" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round"/>
+<path d="M61.8 57.7L64.3 64.1L68.4 58.6" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64.3 71.9A28 28 0 0 0 88.1 95.7" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round"/>
+<path d="M81.7 98.2L88.1 95.7L82.6 91.6" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M95.9 95.7A28 28 0 0 0 119.7 71.9" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round"/>
+<path d="M122.2 78.3L119.7 71.9L115.6 77.4" fill="none" stroke="#b49cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="72" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="800" fill="#b49cff">S</text>
+<text x="176" y="24" text-anchor="start" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#b9bde6">seen from above</text>
+<rect x="178" y="50" width="24" height="24" rx="6" fill="#b49cff"/>
+<text x="190" y="66.8" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="13.919999999999998" font-weight="800" fill="#0e1124">S</text><rect x="206" y="50" width="24" height="24" rx="6" fill="#b49cff"/>
+<text x="218" y="66.8" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="13.919999999999998" font-weight="800" fill="#0e1124">S</text><text x="238" y="67" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" fill="#f1f2ff">=</text><rect x="246" y="50" width="24" height="24" rx="6" fill="#b49cff"/>
+<text x="258" y="66.8" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="13.919999999999998" font-weight="800" fill="#0e1124">Z</text>
+<text x="224" y="98" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#b9bde6">two quarter turns</text>
+<text x="224" y="112" text-anchor="middle" font-family="ui-rounded, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#b9bde6">= one half turn</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="SWAP gate">
+<title>SWAP gate</title>
+<rect x="2" y="2" width="44" height="44" rx="11" fill="#ff94d2"/>
+<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+<path d="M24 13v22M18.5 7.5l11 11M29.5 7.5l-11 11M18.5 29.5l11 11M29.5 29.5l-11 11" stroke="#0e1124" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

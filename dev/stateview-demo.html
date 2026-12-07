@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>State view demo · Phase Loom</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/stateview.css">
+  <style>
+    /* Demo chrome only. Not part of the component. */
+    .demo {
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: var(--sp-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-5);
+    }
+    .demo h1 { margin: 0; font-size: var(--fs-xl); font-weight: 800; }
+    .demo h2 { margin: 0; font-size: var(--fs-lg); font-weight: 800; }
+    .demo p { margin: 0; }
+    .demo .intro, .demo .checklist { color: var(--text-dim); font-size: var(--fs-sm); }
+    .demo .checklist ol { margin: var(--sp-2) 0 0; padding-left: 1.5rem; }
+    .demo section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+      min-width: 0;
+      padding: var(--sp-3);
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--r-lg);
+    }
+    .demo .group { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .demo .group > span { font-size: var(--fs-sm); color: var(--text-dim); font-weight: 700; }
+    .demo .buttons { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+    .demo button {
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      min-height: var(--tap);
+      min-width: var(--tap);
+      padding: 0 var(--sp-3);
+      color: var(--text);
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+    }
+    .demo ol#log {
+      margin: 0;
+      padding: var(--sp-2) var(--sp-2) var(--sp-2) 2.25rem;
+      max-height: 12rem;
+      overflow: auto;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--r-md);
+      font-size: 0.875rem;
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <header>
+      <h1>State view demo</h1>
+      <p class="intro">Hard-coded states only, no simulator. Buttons below feed the state view. The view itself emits events and changes nothing on its own, so the log shows what it asked for.</p>
+    </header>
+
+    <div class="checklist">
+      <p>Checklist (SPEC §7.5):</p>
+      <ol>
+        <li>Sphere positions: |0⟩ up, |1⟩ down, |+⟩ front lower-left, |−⟩ dimmed, |+i⟩ right, |−i⟩ left. Check the aria-label values (|+i⟩ gives x 0.00, y 1.00, z 0.00).</li>
+        <li>|+⟩ and |−⟩ bars are the same length; |−⟩ has a coral bar, a minus sign and a dial pointing left on |1⟩.</li>
+        <li>Bell and Ψ− states: both small spheres show a centre dot, no arrow. The state <code>[0, 0.7071, 0, 0.7071]</code> has q0 at +x and q1 pointing down.</li>
+        <li>"Target: this state × i" gives matches everywhere (global phase ignored).</li>
+        <li>"Show measurement" then a state button enters and leaves collapsed mode; the buttons emit only events.</li>
+        <li>Keyboard: Tab through everything; the result line is a polite live region.</li>
+        <li>At 320 px with three qubits: no horizontal page scroll, all eight bars visible.</li>
+        <li>"Destroy and rebuild": host is emptied, and a rebuilt view works.</li>
+      </ol>
+    </div>
+
+    <section id="sec-1" aria-labelledby="h-1">
+      <h2 id="h-1">One qubit</h2>
+      <div class="group"><span>States</span><div class="buttons" data-states></div></div>
+      <div class="group"><span>Targets</span><div class="buttons" data-targets></div></div>
+      <div class="group"><span>Measurement, tally, note, rebuild</span><div class="buttons" data-misc></div></div>
+      <div data-host></div>
+    </section>
+
+    <section id="sec-2" aria-labelledby="h-2">
+      <h2 id="h-2">Two qubits</h2>
+      <div class="group"><span>States</span><div class="buttons" data-states></div></div>
+      <div class="group"><span>Targets</span><div class="buttons" data-targets></div></div>
+      <div class="group"><span>Measurement, tally, note, rebuild</span><div class="buttons" data-misc></div></div>
+      <div data-host></div>
+    </section>
+
+    <section id="sec-3" aria-labelledby="h-3">
+      <h2 id="h-3">Three qubits</h2>
+      <div class="group"><span>States</span><div class="buttons" data-states></div></div>
+      <div class="group"><span>Targets</span><div class="buttons" data-targets></div></div>
+      <div class="group"><span>Measurement, tally, note, rebuild</span><div class="buttons" data-misc></div></div>
+      <div data-host></div>
+    </section>
+
+    <section aria-labelledby="h-log">
+      <h2 id="h-log">Event log</h2>
+      <ol id="log" aria-live="off"></ol>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createStateView } from '../js/ui/stateview.js';
+
+    const R = 0.7071;
+    const TALLY = [48, 52, 30, 22, 10, 5, 20, 13];
+
+    // Normalise literal states (the spec's 0.7071 is not exactly 1/sqrt 2).
+    const norm = (s) => {
+      const total = s.reduce((t, [re, im]) => t + re * re + im * im, 0);
+      return s.map(([re, im]) => [re / Math.sqrt(total), im / Math.sqrt(total)]);
+    };
+
+    const SETS = {
+      1: [
+        ['|0⟩', [[1, 0], [0, 0]]],
+        ['|1⟩', [[0, 0], [1, 0]]],
+        ['|+⟩', [[R, 0], [R, 0]]],
+        ['|−⟩', [[R, 0], [-R, 0]]],
+        ['|+i⟩', [[R, 0], [0, R]]],
+        ['|−i⟩', [[R, 0], [0, -R]]],
+        ['[0.7071, −0.5+0.5i]', [[R, 0], [-0.5, 0.5]]],
+      ],
+      2: [
+        ['|00⟩', [[1, 0], [0, 0], [0, 0], [0, 0]]],
+        ['Bell (|00⟩+|11⟩)/√2', [[R, 0], [0, 0], [0, 0], [R, 0]]],
+        ['Ψ− (|01⟩−|10⟩)/√2', [[0, 0], [R, 0], [-R, 0], [0, 0]]],
+        ['[0.5, −0.5, 0.5, 0.5]', [[0.5, 0], [-0.5, 0], [0.5, 0], [0.5, 0]]],
+        ['product |+⟩|1⟩', [[0, 0], [R, 0], [0, 0], [R, 0]]],
+      ],
+      3: [
+        ['GHZ (|000⟩+|111⟩)/√2', [[R, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [R, 0]]],
+      ],
+    };
+
+    const basis = (n, k) => Array.from({ length: 1 << n }, (_, i) => [i === k ? 1 : 0, 0]);
+
+    const log = document.getElementById('log');
+    function logLine(text) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      log.prepend(li);
+      while (log.children.length > 60) log.lastElementChild.remove();
+    }
+    // Events bubble from every host to the document.
+    for (const name of ['stateview:measure', 'stateview:reprepare', 'stateview:clearcounts']) {
+      document.addEventListener(name, (e) => logLine(name + ' ' + JSON.stringify(e.detail)));
+    }
+
+    function button(parent, label, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      parent.append(b);
+      return b;
+    }
+
+    for (const n of [1, 2, 3]) {
+      const section = document.getElementById('sec-' + n);
+      const host = section.querySelector('[data-host]');
+      const statesBox = section.querySelector('[data-states]');
+      const targetsBox = section.querySelector('[data-targets]');
+      const miscBox = section.querySelector('[data-misc]');
+      const wireLabels = n === 1 ? ['q0'] : n === 2 ? ['q0', 'q1'] : ['q0', 'q1', 'q2'];
+
+      let view = null;
+      let current = SETS[n][0][1];
+      let lastOutcome = 0;
+      let note = false;
+
+      const mount = () => {
+        view = createStateView(host, { numQubits: n, wireLabels });
+        view.setState(current, { animate: false });
+        view.setNote(note ? 'Demo note: this line appears only when setNote is called with text.' : null);
+      };
+
+      for (const [label, state] of SETS[n]) {
+        button(statesBox, label, () => {
+          current = norm(state);
+          view.setState(current);
+        });
+      }
+
+      button(targetsBox, 'Target: this state × i (state)', () => {
+        view.setTarget({ kind: 'state', state: current.map(([re, im]) => [-im, re]) });
+      });
+      button(targetsBox, 'Target: this state (state)', () => {
+        view.setTarget({ kind: 'state', state: current.slice() });
+      });
+      button(targetsBox, 'Target: uniform (probs)', () => {
+        view.setTarget({ kind: 'probs', probs: current.map(() => 1 / (1 << n)) });
+      });
+      button(targetsBox, 'Target: qubit 0 = |+⟩ (qubit)', () => {
+        view.setTarget({ kind: 'qubit', qubit: 0, state: [[R, 0], [R, 0]] });
+      });
+      if (n >= 2) {
+        button(targetsBox, 'Target: qubit 1 = |+i⟩ (qubit)', () => {
+          view.setTarget({ kind: 'qubit', qubit: 1, state: [[R, 0], [0, R]] });
+        });
+      }
+      button(targetsBox, 'No target', () => view.setTarget(null));
+
+      for (let k = 0; k < (1 << n); k++) {
+        button(miscBox, 'Show measured |' + k.toString(2).padStart(n, '0') + '⟩', () => {
+          lastOutcome = k;
+          current = basis(n, k);
+          view.showMeasurement({ outcome: k, state: current });
+        });
+      }
+      button(miscBox, 'Measured again', () => {
+        view.showMeasurement({ outcome: lastOutcome, state: basis(n, lastOutcome), repeat: true });
+      });
+      button(miscBox, 'Set tally', () => view.setCounts(TALLY.slice(0, 1 << n)));
+      button(miscBox, 'Tally null', () => view.setCounts(null));
+      button(miscBox, 'Toggle note', () => {
+        note = !note;
+        view.setNote(note ? 'Demo note: this line appears only when setNote is called with text.' : null);
+      });
+      button(miscBox, 'Destroy and rebuild', () => {
+        view.destroy();
+        logLine('n=' + n + ' destroyed; host children left: ' + host.childNodes.length);
+        mount();
+      });
+
+      mount();
+    }
+  </script>
+</body>
+</html>

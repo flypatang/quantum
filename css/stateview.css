@@ -1,0 +1,437 @@
+/* css/stateview.css
+   State view (WP3, SPEC §7). Every selector sits under .sv-root and uses only
+   css/tokens.css variables. Teal = current state, amber = target, coral = negative.
+   No meaning is carried by colour alone: matches get a tick glyph, the goal sphere
+   gets a dashed outline and a "goal" badge, negatives get a minus sign and a dial
+   pointing left, the measured bar gets an outline. Text never goes below 14 px. */
+
+.sv-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh);
+}
+
+.sv-root *,
+.sv-root *::before,
+.sv-root *::after {
+  box-sizing: border-box;
+}
+
+.sv-root p {
+  margin: 0;
+}
+
+/* ---------- spheres ---------- */
+
+.sv-root .sv-spheres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+}
+
+.sv-root .sv-sphere {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 0;
+  max-width: 11rem;
+  border-radius: var(--r-sm);
+}
+
+.sv-root[data-qubits="1"] .sv-sphere {
+  flex: 0 1 15rem;
+  width: 100%;
+  max-width: 15rem;
+}
+
+.sv-root .sv-sphere-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.sv-root .sv-sphere-box > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sv-root .sv-outline {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2.5;
+}
+
+.sv-root .sv-eq {
+  stroke: var(--slate);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.sv-root .sv-eq--back {
+  stroke-dasharray: 4 4;
+  opacity: 0.5;
+}
+
+.sv-root .sv-axis {
+  stroke: var(--border-soft);
+  stroke-width: 1.2;
+}
+
+.sv-root .sv-arrow {
+  transition: opacity var(--t-fast) linear;
+}
+
+.sv-root .sv-shaft {
+  stroke: var(--state);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.sv-root .sv-head {
+  fill: var(--state);
+}
+
+.sv-root .sv-tip {
+  fill: var(--state);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.sv-root .sv-centre {
+  fill: var(--text);
+}
+
+.sv-root .sv-ring {
+  fill: none;
+  stroke: var(--target);
+  stroke-width: 3;
+}
+
+.sv-root .sv-sphere-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-size: 0.9375rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sv-root[data-qubits="2"] .sv-sphere-label,
+.sv-root[data-qubits="3"] .sv-sphere-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sv-root .sv-sphere > figcaption {
+  margin-top: var(--sp-1);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+/* Goal sphere (qubit goal): dashed amber outline plus a text badge */
+.sv-root .sv-sphere--goal {
+  outline: 2px dashed var(--target);
+  outline-offset: 4px;
+}
+
+.sv-root .sv-sphere--goal::after {
+  content: "goal";
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-sm);
+  background: var(--target);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* Match: tick glyph badge in the top-right corner */
+.sv-root .sv-sphere.sv-match::before {
+  content: "\2713";
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--target);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- bars ---------- */
+
+.sv-root .sv-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sv-root .sv-bar {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(2.25rem, 1fr) 3.25rem 1.25rem auto;
+  align-items: center;
+  column-gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  border-radius: var(--r-sm);
+}
+
+.sv-root .sv-bar.sv-measured {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.sv-root .sv-bar-label {
+  font-size: 0.875rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sv-root .sv-bar-track {
+  position: relative;
+  display: block;
+  height: 0.875rem;
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+}
+
+.sv-root .sv-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--state);
+  border-radius: inherit;
+}
+
+.sv-root .sv-bar--neg .sv-bar-fill {
+  background: var(--negative);
+}
+
+/* Target marker: a tall amber tick at the target probability */
+.sv-root .sv-bar-target {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--target);
+  border-radius: 2px;
+}
+
+.sv-root .sv-bar-pct {
+  font-size: 0.875rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-root .sv-bar.sv-match .sv-bar-pct::after {
+  content: " \2713";
+  color: var(--target);
+  font-weight: 800;
+}
+
+.sv-root .sv-dial {
+  width: 1.25rem;
+  height: 1.25rem;
+  overflow: visible;
+}
+
+.sv-root .sv-dial-ring {
+  fill: var(--surface-2);
+  stroke: var(--border);
+  stroke-width: 1.2;
+}
+
+.sv-root .sv-dial-hand {
+  stroke: var(--state);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.sv-root .sv-dial-tick {
+  stroke: var(--target);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.sv-root .sv-dial-centre {
+  fill: var(--text);
+}
+
+.sv-root .sv-bar-amp {
+  font-size: 0.875rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sv-root .sv-bar--neg .sv-bar-amp {
+  color: var(--negative);
+}
+
+.sv-root .sv-bar.sv-flash .sv-bar-track {
+  animation: sv-flash var(--t-slow) var(--ease) 1;
+}
+
+@keyframes sv-flash {
+  from { box-shadow: 0 0 0 4px var(--text); }
+  to { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ---------- readout, note, result ---------- */
+
+.sv-root .sv-readout {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sv-root .sv-note {
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 3px solid var(--border);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.sv-root .sv-result {
+  min-height: 1.5em;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- buttons ---------- */
+
+.sv-root button {
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--sp-3);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.sv-root .sv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.sv-root .sv-measure {
+  background: var(--state);
+  border-color: var(--state);
+  color: var(--ink);
+}
+
+/* ---------- tally ---------- */
+
+.sv-root .sv-tally {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+}
+
+.sv-root .sv-tally-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.sv-root .sv-tally-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(2.25rem, 1fr) 3rem;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.sv-root .sv-tally-label {
+  font-size: 0.875rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sv-root .sv-tally-track {
+  display: block;
+  height: 0.75rem;
+  min-width: 0;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sv-root .sv-tally-fill {
+  display: block;
+  height: 100%;
+  background: var(--slate);
+}
+
+.sv-root .sv-tally-count {
+  font-size: 0.875rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-root .sv-tally-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.sv-root .sv-tally-total {
+  font-size: 0.9375rem;
+  color: var(--text-dim);
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-root .sv-bar.sv-flash .sv-bar-track {
+    animation: none;
+  }
+
+  .sv-root .sv-arrow {
+    transition: none;
+  }
+}

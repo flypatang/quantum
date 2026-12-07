@@ -335,6 +335,7 @@
 /* ---------- buttons ---------- */
 
 .sv-root button {
+  touch-action: manipulation;
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 700;

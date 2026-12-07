@@ -13,6 +13,10 @@
 import { GATE_INFO, assetUrl } from '../gateinfo.js';
 
 const DRAG_PX = 6;
+// A touch ghost is drawn this far above the finger so the finger does not hide it. Hit-testing uses the ghost centre.
+const TOUCH_LIFT_PX = 56;
+// A click after a moved drag is swallowed only this long (a trailing click on touch may not come at all).
+const SUPPRESS_MS = 800;
 const IDLE_TEXT = 'Pick a bead, then tap a slot. Or drag a bead onto the loom.';
 
 /**
@@ -40,6 +44,7 @@ export function createCircuitEditor(host, options) {
     palIdx: 0, // roving index in the palette
     cursor: null,
     suppressClick: false,
+    suppressUntil: 0,
     gesture: null,
   };
 
@@ -301,7 +306,8 @@ export function createCircuitEditor(host, options) {
         b.classList.add('ce-slot--locked');
         name += ', locked';
       }
-      if (!op.locked && role !== 'box') b.classList.add('ce-draggable');
+      // Through cells belong to the crossing op: tap to remove, but they are not drag handles (SPEC §6.5)
+    if (!op.locked && role !== 'box' && role !== 'through') b.classList.add('ce-draggable');
       b.setAttribute('aria-label', `${where}, ${name}`);
     }
 
@@ -562,7 +568,6 @@ export function createCircuitEditor(host, options) {
 
   function beginGesture(e, target, src) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    st.suppressClick = false;
     const g = { id: e.pointerId, x: e.clientX, y: e.clientY, el: target, src, moved: false, ghost: null, ac: new AbortController() };
     const o = { signal: g.ac.signal };
     target.addEventListener('pointermove', (ev) => onMove(ev, g), o);
@@ -584,7 +589,6 @@ export function createCircuitEditor(host, options) {
     if (!g.moved) {
       if (Math.hypot(ev.clientX - g.x, ev.clientY - g.y) <= DRAG_PX) return;
       g.moved = true;
-      st.suppressClick = true;
       try {
         g.el.setPointerCapture(g.id);
       } catch (_) {
@@ -593,20 +597,29 @@ export function createCircuitEditor(host, options) {
       g.ghost = makeGhost(g.src);
       document.body.appendChild(g.ghost);
     }
-    const lift = ev.pointerType === 'touch' ? 56 : 0;
+    const at = dropPoint(ev);
     const w = g.ghost.offsetWidth / 2;
     const h = g.ghost.offsetHeight / 2;
-    g.ghost.style.transform = `translate(${ev.clientX - w}px, ${ev.clientY - h - lift}px)`;
-    setDrop(slotAt(ev.clientX, ev.clientY));
+    g.ghost.style.transform = `translate(${at.x - w}px, ${at.y - h}px)`;
+    setDrop(slotAt(at.x, at.y));
+  }
+
+  /** Where the bead is: the ghost centre (touch: lifted above the finger), so hit-testing matches what is drawn. */
+  function dropPoint(ev) {
+    return { x: ev.clientX, y: ev.clientY - (ev.pointerType === 'touch' ? TOUCH_LIFT_PX : 0) };
   }
 
   function onUp(ev, g) {
     if (ev.pointerId !== g.id) return;
     const moved = g.moved;
-    const hit = moved ? slotAt(ev.clientX, ev.clientY) : null;
-    const inside = insideBoard(ev.clientX, ev.clientY);
+    const at = dropPoint(ev);
+    const hit = moved ? slotAt(at.x, at.y) : null;
+    const inside = insideBoard(at.x, at.y);
     endGesture(g);
     if (!moved) return; // an ordinary click follows
+    // The click that may trail a moved drag (mouse always, touch sometimes) must not act as a tap.
+    st.suppressClick = true;
+    st.suppressUntil = performance.now() + SUPPRESS_MS;
     const cell = hit ? { col: +hit.dataset.col, q: +hit.dataset.qubit } : null;
     if (g.src.kind === 'palette') {
       if (cell) dropGate(cell.col, cell.q, g.src.gate);
@@ -616,13 +629,15 @@ export function createCircuitEditor(host, options) {
     else if (!inside) removeBead(g.src.op);
   }
 
+  /** True once for a click that trails a moved drag; a new press or the time limit cancels it. */
   function consumeSuppress() {
-    if (st.suppressClick) {
-      st.suppressClick = false;
-      return true;
-    }
-    return false;
+    const hit = st.suppressClick && performance.now() <= st.suppressUntil;
+    st.suppressClick = false;
+    return hit;
   }
+
+  // A new press always ends any pending suppression, so a tap after a drag works.
+  host.addEventListener('pointerdown', () => { st.suppressClick = false; }, { capture: true, ...sig });
 
   palette.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.ce-gate');

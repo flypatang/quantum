@@ -45,6 +45,7 @@
 }
 
 .ce-root .ce-tool {
+  touch-action: manipulation;
   min-height: var(--tap);
   min-width: var(--tap);
   padding: 0 var(--sp-3);
@@ -69,6 +70,7 @@
 }
 
 .ce-root .ce-actions button {
+  touch-action: manipulation;
   min-height: var(--tap);
   min-width: var(--tap);
   padding: 0 var(--sp-3);
@@ -159,6 +161,7 @@
 
 /* Slots */
 .ce-root .ce-slot {
+  touch-action: manipulation;
   position: relative;
   z-index: 1;
   display: flex;

@@ -124,24 +124,91 @@ function focusAfterClose(target) {
   }, 0);
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+/** dlg -> { backdrop, opener, onKey } while a dialog is open through the fallback below. */
+const fallbackOpen = new WeakMap();
+
+/**
+ * Every modal open and close goes through these two helpers. Browsers with showModal() (Safari 15.4+,
+ * all current engines) get the native modal. Older ones get the same thing by hand: the `open` attribute,
+ * a backdrop element, Escape to close, Tab kept inside, focus moved in and back to the opener.
+ */
+function showModal(dlg) {
+  if (dlg.open) return;
+  if (typeof dlg.showModal === 'function') {
+    dlg.showModal();
+    return;
+  }
+  const opener = document.activeElement;
+  const backdrop = h('div', { class: 'app-dialog-backdrop' });
+  dlg.before(backdrop);
+  const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      hideModal(dlg);
+    } else if (e.key === 'Tab') {
+      trapTab(e, dlg);
+    }
+  };
+  document.addEventListener('keydown', onKey, true);
+  fallbackOpen.set(dlg, { backdrop, opener, onKey });
+  dlg.classList.add('app-dialog--fallback');
+  dlg.setAttribute('tabindex', '-1');
+  dlg.setAttribute('open', '');
+  const first = dlg.querySelector(FOCUSABLE);
+  (first ?? dlg).focus();
+}
+
+function hideModal(dlg) {
+  const fb = fallbackOpen.get(dlg);
+  if (!fb) {
+    if (dlg.open) dlg.close();
+    return;
+  }
+  fallbackOpen.delete(dlg);
+  document.removeEventListener('keydown', fb.onKey, true);
+  fb.backdrop.remove();
+  dlg.removeAttribute('open');
+  dlg.removeAttribute('tabindex');
+  dlg.classList.remove('app-dialog--fallback');
+  if (fb.opener && fb.opener.isConnected) fb.opener.focus();
+  // The same event a native close fires, so makeDialog's focus return runs.
+  dlg.dispatchEvent(new Event('close'));
+}
+
+function trapTab(e, dlg) {
+  const items = [...dlg.querySelectorAll(FOCUSABLE)].filter((el) => !el.disabled);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const at = document.activeElement;
+  if (e.shiftKey && (at === first || !dlg.contains(at))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (at === last || !dlg.contains(at))) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 function openDialog(dlg, returnTo) {
   if (dlg.open) return;
   dialogReturn.set(dlg, returnTo ?? null);
-  dlg.showModal();
+  showModal(dlg);
 }
 
 /** Close a dialog from one of its buttons and return focus to its opener. */
 function closeDialog(dlg) {
   const target = dialogReturn.get(dlg) ?? null;
   dialogReturn.delete(dlg);
-  if (dlg.open) dlg.close();
+  hideModal(dlg);
   focusAfterClose(target);
 }
 
 /** Close a dialog without moving focus back (used when the dialog leads to another screen). */
 function leaveDialog(dlg) {
   dialogReturn.delete(dlg);
-  if (dlg.open) dlg.close();
+  hideModal(dlg);
 }
 
 /* ------------------------------------------------------------------ routing */
@@ -679,9 +746,10 @@ function levelScreen(level) {
     setStars(winStarsEl, stars, `${stars} of 3 stars earned`);
     winBest.textContent = stored.stars !== stars ? `Best so far: ${stored.stars} of 3 stars.` : '';
     winBest.hidden = stored.stars === stars;
+    const beads = gates === 1 ? '1 bead' : `${gates} beads`;
     winBeads.textContent = stars < 3
-      ? `You used ${gates} beads; three stars at ${level.par} or fewer.`
-      : `You used ${gates} beads.`;
+      ? `You used ${beads}; three stars at ${level.par} or fewer.`
+      : `You used ${beads}.`;
     const nextId = progress.nextLevelId(level.id);
     winNext.textContent = nextId ? 'Next level' : 'Back to the map';
     winMap.hidden = !nextId;
@@ -753,7 +821,7 @@ function levelScreen(level) {
       winTimer = null;
       for (const dlg of [dlgConcept, dlgWin]) {
         dialogReturn.delete(dlg);
-        if (dlg.open) dlg.close();
+        hideModal(dlg);
       }
       bench?.destroy();
       bench = null;
@@ -771,6 +839,11 @@ function restoreSandbox(saved) {
   return { numQubits: SANDBOX.defaultQubits, ops: [] };
 }
 
+/** Order-free key of a circuit's ops, for comparing with a preset. */
+function opsKey(ops) {
+  return ops.map((op) => `${op.gate}:${[...op.qubits].sort().join(',')}@${op.col}`).sort().join('|');
+}
+
 function sandboxScreen() {
   const start = restoreSandbox(progress.getSandbox());
   const qubitSel = h('select', { id: 'sandbox-qubits' },
@@ -779,6 +852,7 @@ function sandboxScreen() {
   const presetSel = h('select', { id: 'sandbox-preset' },
     h('option', { value: '' }, 'Empty'),
     SANDBOX.presets.map((p) => h('option', { value: p.id }, p.title)));
+  const customOpt = h('option', { value: 'custom' }, 'Custom');
   const area = h('div', { class: 'app-bench-area' });
   let bench = null;
 
@@ -786,7 +860,24 @@ function sandboxScreen() {
     return bench ? bench.editor.getCircuit().ops : [];
   }
 
+  /** Shows the preset whose circuit this is, "Empty" for none, or "Custom" when it matches no preset. */
+  function syncPreset(numQubits, ops) {
+    const key = opsKey(ops);
+    let value = '';
+    if (ops.length) {
+      const match = SANDBOX.presets.find((p) => p.numQubits === numQubits && opsKey(p.ops) === key);
+      value = match ? match.id : 'custom';
+    }
+    if (value === 'custom') {
+      if (!customOpt.isConnected) presetSel.append(customOpt);
+    } else {
+      customOpt.remove();
+    }
+    presetSel.value = value;
+  }
+
   function build(numQubits, ops) {
+    syncPreset(numQubits, ops);
     bench?.destroy();
     bench = null;
     const circuitHost = h('div', { id: 'circuit-host', class: 'app-loom' });
@@ -807,7 +898,10 @@ function sandboxScreen() {
       startLabelList: Array.from({ length: numQubits }, () => '|0⟩'),
       getCase: () => ({ start: basisState(numQubits, 0), custom: undefined }),
       getTarget: () => null,
-      onChange: (circuit) => progress.setSandbox({ numQubits, ops: circuit.ops }),
+      onChange: (circuit) => {
+        progress.setSandbox({ numQubits, ops: circuit.ops });
+        syncPreset(numQubits, circuit.ops);
+      },
       onRefresh: null,
     });
     bench.refresh();
@@ -817,12 +911,12 @@ function sandboxScreen() {
     const n = Number(qubitSel.value);
     const kept = currentOps().filter((op) => op.qubits.every((q) => q < n));
     const ops = isValidCircuit({ numQubits: n, columns: SANDBOX.columns, ops: kept }) ? kept : [];
-    presetSel.value = '';
     progress.setSandbox({ numQubits: n, ops });
     build(n, ops);
   });
 
   presetSel.addEventListener('change', () => {
+    if (presetSel.value === 'custom') return; // only the circuit already shown is "Custom"
     const preset = SANDBOX.presets.find((p) => p.id === presetSel.value);
     const n = preset ? preset.numQubits : Number(qubitSel.value);
     const ops = preset ? cloneOps(preset.ops) : [];

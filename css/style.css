@@ -167,6 +167,12 @@ a {
   font-size: var(--fs-sm);
 }
 
+.app-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
 .app-label {
   margin: 0;
   color: var(--text-dim);
@@ -207,6 +213,13 @@ a {
   text-decoration: none;
   line-height: 1.2;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Tap targets: no double-tap zoom delay on any control (draggable beads set their own, `none`) */
+button,
+select,
+[role="tab"] {
   touch-action: manipulation;
 }
 
@@ -549,6 +562,10 @@ a {
 }
 
 /* Dialogs: native <dialog>, fit the visible viewport, scroll inside when taller */
+.app-dialog:not([open]) {
+  display: none;
+}
+
 .app-dialog {
   box-sizing: border-box;
   width: min(34rem, calc(100vw - 2 * var(--sp-4)));
@@ -568,9 +585,26 @@ a {
   box-shadow: var(--shadow);
 }
 
-/* Only an open dialog is laid out (the UA hides a closed one; never override that). */
+/* Only an open dialog is laid out. */
 .app-dialog[open] {
   display: grid;
+}
+
+/* Fallback for browsers without showModal(): a fixed dialog over a backdrop element (see showModal in main.js) */
+.app-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(5, 7, 18, 0.72);
+}
+
+.app-dialog--fallback[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 901;
+  margin: auto;
+  height: -webkit-fit-content;
+  height: fit-content;
 }
 
 /* The screen heading takes focus on route changes; it is not a control, so no ring. */
@@ -633,6 +667,17 @@ a {
   .app-level-main {
     grid-column: 1;
     grid-row: 1;
+  }
+}
+
+/* One column below 860px: the loom comes first, then the state view (SPEC 8.5) */
+@media (max-width: 859px) {
+  .app-level-main {
+    order: 0;
+  }
+
+  .app-side {
+    order: 1;
   }
 }
 

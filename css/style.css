@@ -1,0 +1,649 @@
+/* css/style.css
+   Application shell: header, screens, level layout, dialogs, skip link (WP4, SPEC §8.5).
+   Layout only. Every colour, font, radius, spacing step and timing comes from css/tokens.css.
+   Selectors use the app- prefix. Nothing here styles .ce-* or .sv-* elements; the shell only
+   sizes and places #circuit-host and #state-host. */
+
+html {
+  scroll-padding-top: var(--sp-4);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;      /* fallback for old browsers */
+  min-height: 100dvh;     /* follows the visible area when mobile toolbars move */
+}
+
+a {
+  color: var(--sky);
+}
+
+/* Skip link: off-screen until it receives focus */
+.app-skip {
+  position: fixed;
+  left: var(--sp-3);
+  top: var(--sp-3);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-sm);
+  background: var(--teal);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.app-skip:focus {
+  transform: none;
+}
+
+/* Header and main: safe-area aware side gutters, no fixed widths */
+#app-header,
+#app-main {
+  padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+#app-header {
+  padding-top: max(var(--sp-2), env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(14, 17, 36, 0.85);
+}
+
+#app-main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-top: var(--sp-4);
+  padding-bottom: max(var(--sp-6), env(safe-area-inset-bottom, 0px));
+}
+
+#app-main:focus {
+  outline: none;
+}
+
+.app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-bottom: var(--sp-2);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: var(--r-sm);
+}
+
+.app-brand img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.app-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.app-nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.app-starcount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-math);
+  text-decoration: none;
+}
+
+.app-starcount img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* Generic blocks and text */
+.app-screen {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.app-screen h1,
+.app-level-head h1 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.app-h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.app-meta {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.app-label {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.app-block {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.app-stars {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.app-stars img {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.app-btn:hover {
+  filter: brightness(1.12);
+}
+
+.app-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app-btn[aria-disabled="true"]:hover {
+  filter: none;
+}
+
+.app-btn--primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.app-btn--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-dim);
+}
+
+.app-btn--danger {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+/* Home */
+.app-home {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-5);
+  padding-top: var(--sp-4);
+  text-align: center;
+}
+
+.app-home-title {
+  margin: 0;
+}
+
+.app-home-title img {
+  display: block;
+  width: min(350px, 100%);
+  height: auto;
+}
+
+.app-home-mote {
+  width: min(160px, 40vw);
+  height: auto;
+}
+
+.app-pitch {
+  max-width: 30rem;
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+
+/* Level map */
+.app-chapter + .app-chapter {
+  margin-top: var(--sp-5);
+}
+
+.app-chapter {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.app-cards,
+.app-myths,
+.app-gates {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  min-height: var(--tap);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.app-cards a.app-card:hover {
+  background: var(--surface-2);
+}
+
+.app-card--locked {
+  border: 1px dashed var(--border-soft);
+  color: var(--text-dim);
+}
+
+.app-card-num {
+  color: var(--text-dim);
+  font-family: var(--font-math);
+  font-size: var(--fs-sm);
+}
+
+.app-card-title {
+  font-weight: 700;
+}
+
+/* Field notes */
+.app-gate {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: start;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.app-gate img {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+.app-gate p {
+  margin: 0;
+}
+
+.app-gate-name {
+  font-weight: 700;
+}
+
+.app-myth {
+  display: grid;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+  padding: var(--sp-3);
+  border-left: 3px solid var(--amber);
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+}
+
+.app-myth p {
+  margin: 0;
+}
+
+/* Level screen */
+.app-level-head {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.app-back {
+  justify-self: start;
+}
+
+.app-level-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.app-goal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.app-goal {
+  margin: 0;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.app-level-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+
+.app-side,
+.app-level-main {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+  align-content: start;
+}
+
+/* The shell sizes the two hosts; the components style what is inside them. */
+#circuit-host,
+#state-host {
+  display: block;
+  min-width: min(288px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#circuit-host {
+  min-width: 0;
+}
+
+#state-host {
+  min-width: min(288px, 100%);
+}
+
+.app-loom {
+  min-width: 0;
+}
+
+#level-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+#level-cases [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+  text-align: left;
+}
+
+#level-cases [role="tab"][aria-selected="true"] {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.app-tick {
+  color: var(--green);
+  font-weight: 800;
+}
+
+#level-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.app-step-count {
+  min-width: 8ch;
+  text-align: center;
+  font-family: var(--font-math);
+}
+
+.app-hints {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.app-hint-head {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.app-hint-panel {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+.app-hint-panel[hidden] {
+  display: none;
+}
+
+.app-hint-panel img {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+.app-hint-panel p {
+  margin: 0;
+}
+
+.app-hint-panel p + p {
+  margin-top: var(--sp-1);
+}
+
+/* Sandbox toolbar */
+.app-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3) var(--sp-4);
+}
+
+.app-field {
+  display: grid;
+  gap: var(--sp-1);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.app-field select {
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Dialogs: native <dialog>, fit the visible viewport, scroll inside when taller */
+.app-dialog {
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 2 * var(--sp-4)));
+  max-width: calc(100vw - 2 * var(--sp-4));
+  max-height: calc(100vh - 2 * var(--sp-4));
+  max-height: calc(100dvh - 2 * var(--sp-4));
+  margin: auto;
+  padding: var(--sp-5);
+  padding-bottom: max(var(--sp-5), env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+/* Only an open dialog is laid out (the UA hides a closed one; never override that). */
+.app-dialog[open] {
+  display: grid;
+}
+
+/* The screen heading takes focus on route changes; it is not a control, so no ring. */
+.app-screen h1:focus,
+.app-level-head h1:focus,
+.app-home-title:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.app-dialog::backdrop {
+  background: rgba(5, 7, 18, 0.72);
+}
+
+.app-dialog p {
+  margin: 0;
+}
+
+.app-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.app-concept-img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.app-cheer {
+  justify-self: center;
+  width: 120px;
+  height: 120px;
+}
+
+#win-myth {
+  margin-top: 0;
+}
+
+#win-best[hidden] {
+  display: none;
+}
+
+/* Two columns from 860px (landscape tablets, desktop); one column below */
+@media (min-width: 860px) {
+  .app-level-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .app-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .app-level-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-nav {
+    margin-left: 0;
+  }
+
+  .app-cards,
+  .app-myths,
+  .app-gates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

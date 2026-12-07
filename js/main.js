@@ -215,6 +215,8 @@ function leaveDialog(dlg) {
 
 /** @returns {{name: string, id?: string, to?: string}} */
 function parseRoute() {
+  // "#app-main" is the skip-link target (an in-page anchor, not a route): leave the current screen alone.
+  if (location.hash === '#app-main') return { name: 'keep' };
   const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean);
   if (parts.length === 0) return { name: 'home' };
   if (parts.length === 1 && ['levels', 'sandbox', 'notes'].includes(parts[0])) return { name: parts[0] };
@@ -240,6 +242,7 @@ function go(hash, replace = false) {
 
 function route() {
   const r = parseRoute();
+  if (r.name === 'keep') return;
   if (r.name === 'redirect') {
     go(r.to, true);
     return;
@@ -947,6 +950,15 @@ function sandboxScreen() {
 }
 
 /* ------------------------------------------------------------------ boot */
+
+/* Skip link: move focus to #app-main without changing the hash (which would route away). */
+document.querySelector('.app-skip')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const main = document.getElementById('app-main');
+  if (!main) return;
+  main.focus();
+  main.scrollIntoView({ block: 'start' });
+});
 
 window.addEventListener('hashchange', route);
 route();
